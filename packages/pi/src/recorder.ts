@@ -43,6 +43,7 @@ interface Turn {
 export interface RequestModel {
   provider: string;
   id: string;
+  contextWindow?: number;
 }
 
 interface ModelCall {
@@ -253,6 +254,7 @@ export class SessionRecorder {
       provider: message.provider,
       // The model the user selected, which can be a virtual model that routes to another one.
       requestModel: call?.model?.id ?? message.model,
+      contextWindow: call?.model?.contextWindow,
       reasoningLevel: message.providerThinkingLevel ?? message.thinkingLevel,
       responseModel: message.responseModel ?? message.model,
       responseId: message.responseId,
@@ -285,6 +287,7 @@ export class SessionRecorder {
       startTimestamp: call.startTimestamp,
       provider: call.model?.provider,
       requestModel: call.model?.id ?? "unknown",
+      contextWindow: call.model?.contextWindow,
       compacted: call.compacted,
       systemInstructions: call.systemInstructions,
       inputMessages: call.inputMessages,
@@ -307,6 +310,7 @@ export class SessionRecorder {
       | "requestTimestamp"
       | "provider"
       | "requestModel"
+      | "contextWindow"
     >,
   ): void {
     const timestamp = Date.now();
@@ -322,6 +326,7 @@ export class SessionRecorder {
       requestTimestamp: summaryStart?.requestTimestamp,
       provider: model?.provider,
       requestModel: model?.id,
+      contextWindow: model?.contextWindow,
       ...details,
     });
   }

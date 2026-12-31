@@ -23,6 +23,18 @@ export default function fixture(pi: ExtensionAPI): void {
     },
   });
 
+  // A model with no context window of its own, which routes to a model of the mock server. Pi 0.99.0
+  // added virtual models.
+  pi.registerVirtualModel?.({
+    provider: "e2e",
+    id: "virtual",
+    name: "Virtual",
+    route: (_request, ctx) => ({
+      model: ctx.modelRegistry.find("mock", "mock-model")!,
+      thinkingLevel: "off",
+    }),
+  });
+
   // Writes the compaction summary instead of Pi.
   pi.on("session_before_compact", (event) =>
     process.env.E2E_EXTENSION_COMPACTION

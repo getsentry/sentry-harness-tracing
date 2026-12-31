@@ -16,6 +16,7 @@ import { nodeStackLineParser, ServerRuntimeClient } from "@sentry/core/server";
 import {
   ERROR_TYPE,
   GEN_AI_AGENT_NAME,
+  GEN_AI_CONTEXT_WINDOW_SIZE,
   GEN_AI_CONVERSATION_ID,
   GEN_AI_COST_CACHE_CREATION_INPUT_TOKENS,
   GEN_AI_COST_CACHE_READ_INPUT_TOKENS,
@@ -264,6 +265,7 @@ class SentryTracer implements AgentTracer {
         [GEN_AI_CONVERSATION_COMPACTED]: event.compacted || undefined,
         [GEN_AI_PROVIDER_NAME]: event.provider,
         [GEN_AI_REQUEST_MODEL]: event.requestModel,
+        [GEN_AI_CONTEXT_WINDOW_SIZE]: event.contextWindow,
         [GEN_AI_REQUEST_REASONING_LEVEL]: event.reasoningLevel,
         ...requestAttributes(event.request),
         // Required on chat spans; fall back to the requested model when the provider doesn't report one.
@@ -389,6 +391,7 @@ class SentryTracer implements AgentTracer {
             [GEN_AI_OPERATION_NAME]: GEN_AI_OPERATION.CHAT,
             [GEN_AI_PROVIDER_NAME]: event.provider,
             [GEN_AI_REQUEST_MODEL]: event.requestModel,
+            [GEN_AI_CONTEXT_WINDOW_SIZE]: event.contextWindow,
             [GEN_AI_RESPONSE_MODEL]: event.requestModel,
             ...usageAttributes(event.usage),
             ...costAttributes(event.cost),
