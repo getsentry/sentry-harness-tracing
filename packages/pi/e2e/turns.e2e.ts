@@ -56,6 +56,7 @@ test("a prompt with a tool call becomes one trace", async () => {
     "gen_ai.operation.name": "chat",
     "gen_ai.provider.name": PROVIDER,
     "gen_ai.request.model": MODEL,
+    "gen_ai.context.window_size": 100_000,
     "gen_ai.request.max_tokens": mocks.model.requests[0].max_completion_tokens,
     "gen_ai.response.model": MODEL,
     "gen_ai.response.id": "resp_1",
@@ -289,6 +290,19 @@ test("reading a skill's SKILL.md names the tool span after the skill", async () 
   const tool = only(spans, "gen_ai.execute_tool");
   expect(tool.name).toBe("execute_tool skill release");
   expect(tool.attributes["gen_ai.tool.name"]).toBe("read");
+});
+
+test.runIf(piAtLeast("0.99.0"))("a virtual model without a context window sends none", async () => {
+  mocks.model.replies.push({ text: "Hi." });
+  const spans = await mocks.run(async (pi) => {
+    await pi.command({ type: "set_model", provider: "e2e", modelId: "virtual" });
+    await pi.prompt("Hello");
+  });
+
+  const { attributes } = only(spans, "gen_ai.chat");
+  expect(attributes["gen_ai.request.model"]).toBe("virtual");
+  expect(attributes["gen_ai.response.model"]).toBe(MODEL);
+  expect(attributes).not.toHaveProperty("gen_ai.context.window_size");
 });
 
 test.runIf(piAtLeast("0.99.0"))("tool calls made by codemode nest under it", async () => {

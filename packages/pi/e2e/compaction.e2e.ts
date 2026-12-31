@@ -75,6 +75,11 @@ test("a compaction at the context threshold runs inside the turn", async () => {
   expect(compaction.attributes["gen_ai.conversation.compaction.reason"]).toBe("threshold");
   const summary = only(childrenOf(spans, compaction), "gen_ai.chat");
   expect(summaryText(summary)).toContain("Summary of the long answer.");
+  // The model's configured window, on the model request and on the one that wrote the summary.
+  const chat = only(childrenOf(spans, agent), "gen_ai.chat");
+  for (const span of [chat, summary]) {
+    expect(span.attributes["gen_ai.context.window_size"]).toBe(2_000);
+  }
   // The turn's totals include the summary request.
   expect(agent.attributes["gen_ai.usage.input_tokens"]).toBe(1_600);
 });

@@ -21,7 +21,14 @@ function hyperlink(text: string, url: string): string {
 }
 
 function requestModel(ctx: ExtensionContext): RequestModel | undefined {
-  return ctx.model && { provider: ctx.model.provider, id: ctx.model.id };
+  return (
+    ctx.model && {
+      provider: ctx.model.provider,
+      id: ctx.model.id,
+      // Pi reports 0 when a virtual model has no window configured.
+      contextWindow: ctx.model.contextWindow || undefined,
+    }
+  );
 }
 
 function project(ctx: ExtensionContext): Project {

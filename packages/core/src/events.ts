@@ -53,6 +53,7 @@ export interface ModelCallEvent extends BaseEvent {
   timeToFirstChunk?: number;
   provider?: string;
   requestModel: string;
+  contextWindow?: number;
   reasoningLevel?: string;
   responseModel?: string;
   responseId?: string;
@@ -158,6 +159,7 @@ export interface SummaryEvent extends BaseEvent {
   requestTimestamp?: number;
   provider?: string;
   requestModel?: string;
+  contextWindow?: number;
   reason?: string;
   summary?: string;
   usage?: TokenUsage;
